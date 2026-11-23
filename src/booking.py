@@ -38,13 +38,74 @@ def get_booked_seats(show_id):
         connection.close()
 
 
+
 def create_booking(user_id, show_id, seat_numbers, total_amount):
-    """Save a completed booking and its simulated payment."""
+    """Save a booking only if the selected seats are still available."""
 
     connection = get_connection()
 
     try:
+        connection.begin()
+
         with connection.cursor() as cursor:
+
+            # Lock this show's row so other booking transactions must wait.
+            cursor.execute(
+                """
+                SELECT show_id
+                FROM Shows
+                WHERE show_id = %s
+                FOR UPDATE
+                """,
+                (show_id,),
+            )
+
+            show = cursor.fetchone()
+
+            if not show:
+                raise ValueError("This show does not exist.")
+
+            # Check booked seats again while holding the show lock.
+            cursor.execute(
+                """
+                SELECT seat_numbers
+                FROM Booking
+                WHERE show_id = %s
+                  AND payment_status = 'COMPLETED'
+                FOR UPDATE
+                """,
+                (show_id,),
+            )
+
+            bookings = cursor.fetchall()
+
+            booked_seats = set()
+
+            for booking in bookings:
+                if booking["seat_numbers"]:
+                    seats = booking["seat_numbers"].split(",")
+
+                    for seat in seats:
+                        booked_seats.add(seat.strip())
+
+            requested_seats = {
+                str(seat).strip()
+                for seat in seat_numbers
+                if str(seat).strip()
+            }
+
+            if not requested_seats:
+                raise ValueError("Please select at least one seat.")
+
+            # Reject the booking if any requested seat is already booked.
+            unavailable_seats = requested_seats.intersection(booked_seats)
+
+            if unavailable_seats:
+                seats_text = ", ".join(sorted(unavailable_seats))
+                raise ValueError(
+                    f"These seats have already been booked: {seats_text}. "
+                    "Please select different seats."
+                )
 
             # Create the booking.
             cursor.execute(
@@ -62,7 +123,7 @@ def create_booking(user_id, show_id, seat_numbers, total_amount):
                 (
                     user_id,
                     show_id,
-                    ", ".join(sorted(seat_numbers)),
+                    ", ".join(sorted(requested_seats)),
                     datetime.now(),
                     "COMPLETED",
                     total_amount,
@@ -71,7 +132,7 @@ def create_booking(user_id, show_id, seat_numbers, total_amount):
 
             booking_id = cursor.lastrowid
 
-            # Create the corresponding payment record.
+            # Create the corresponding simulated payment.
             cursor.execute(
                 """
                 INSERT INTO Payments (
@@ -100,6 +161,7 @@ def create_booking(user_id, show_id, seat_numbers, total_amount):
 
     finally:
         connection.close()
+
 
 def get_user_bookings(user_id):
     """Return all bookings belonging to a specific user."""
