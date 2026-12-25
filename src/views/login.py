@@ -21,7 +21,7 @@ class LoginWindow(QWidget):
 
         self.selected_role = "User"
 
-        self.setWindowTitle("Movie Booking System")
+        self.setWindowTitle("CineBook!")
         self.setFixedSize(1000, 600)
 
         self.setup_ui()
@@ -48,7 +48,7 @@ class LoginWindow(QWidget):
         icon.setFont(QFont("Arial", 48))
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        title = QLabel("Movie Booking System")
+        title = QLabel("CineBook!")
         title.setFont(QFont("Arial", 24, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 

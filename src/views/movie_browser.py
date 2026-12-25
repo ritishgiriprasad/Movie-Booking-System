@@ -23,7 +23,7 @@ class MovieBrowser(QWidget):
 
         self.user = user
 
-        self.setWindowTitle("Movie Booking System - Browse Movies")
+        self.setWindowTitle("CineBook! - Browse Movies")
         self.resize(1200, 750)
 
         self.setup_ui()

@@ -16,7 +16,7 @@ class AdminDashboard(QWidget):
 
         self.admin = admin
 
-        self.setWindowTitle("Movie Booking System - Admin Dashboard")
+        self.setWindowTitle("CineBook! - Admin Dashboard")
         self.resize(1000, 600)
 
         self.setup_ui()
@@ -27,13 +27,18 @@ class AdminDashboard(QWidget):
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setSpacing(20)
 
-        title = QLabel("🎬 Movie Booking System")
+        title = QLabel("🎬 CineBook!")
         title.setFont(QFont("Arial", 28, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        welcome = QLabel(f"Welcome, {self.admin['name']}!")
+        welcome = QLabel(
+            f"Welcome, {self.admin['name']}!"
+        )
         welcome.setFont(QFont("Arial", 18))
         welcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        role_label = QLabel(self.admin["role"].replace("_", " "))
+        role_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         movies_btn = QPushButton("🎥 Manage Movies")
         movies_btn.setFixedHeight(50)
@@ -47,16 +52,31 @@ class AdminDashboard(QWidget):
         bookings_btn.setFixedHeight(50)
         bookings_btn.clicked.connect(self.open_bookings_payments)
 
-        logout_btn = QPushButton("🚪 Logout")
-        logout_btn.setFixedHeight(50)
-        logout_btn.clicked.connect(self.logout)
-
         layout.addWidget(title)
         layout.addWidget(welcome)
+        layout.addWidget(role_label)
         layout.addSpacing(25)
         layout.addWidget(movies_btn)
         layout.addWidget(shows_btn)
         layout.addWidget(bookings_btn)
+
+        # Only Super Admins can manage administrator accounts.
+        if self.admin["role"] == "SUPER_ADMIN":
+
+            manage_admins_btn = QPushButton(
+                "👥 Manage Administrators"
+            )
+            manage_admins_btn.setFixedHeight(50)
+            manage_admins_btn.clicked.connect(
+                self.open_admin_manager
+            )
+
+            layout.addWidget(manage_admins_btn)
+
+        logout_btn = QPushButton("🚪 Logout")
+        logout_btn.setFixedHeight(50)
+        logout_btn.clicked.connect(self.logout)
+
         layout.addWidget(logout_btn)
 
         self.setLayout(layout)
@@ -90,3 +110,10 @@ class AdminDashboard(QWidget):
 
         self.bookings_payments = AdminBookingsPayments(self.admin)
         self.bookings_payments.show()
+
+    def open_admin_manager(self):
+
+        from views.admin_manager import AdminManager
+
+        self.admin_manager = AdminManager(self.admin)
+        self.admin_manager.show()

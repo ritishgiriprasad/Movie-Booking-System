@@ -21,7 +21,7 @@ class MovieManager(QWidget):
 
         self.admin = admin
 
-        self.setWindowTitle("Movie Booking System - Manage Movies")
+        self.setWindowTitle("CineBook! Manage Movies")
         self.resize(1200, 700)
 
         self.setup_ui()

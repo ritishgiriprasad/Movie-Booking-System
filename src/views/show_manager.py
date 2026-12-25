@@ -36,7 +36,7 @@ class ShowManager(QWidget):
         super().__init__()
 
         self.admin = admin
-        self.setWindowTitle("Movie Booking System - Manage Shows")
+        self.setWindowTitle("CineBook! - Manage Shows")
         self.resize(1100, 650)
 
         self.setup_ui()

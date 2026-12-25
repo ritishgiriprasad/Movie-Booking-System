@@ -1,42 +1,44 @@
+
 from db import get_connection
 
 
 def login(email, password, role):
 
     connection = get_connection()
-    cursor = connection.cursor()
 
-    if role == "User":
+    try:
+        with connection.cursor() as cursor:
 
-        query = """
-        SELECT
-            user_id AS id,
-            name,
-            email,
-            phone,
-            password,
-            join_date
-        FROM `user`
-        WHERE email = %s AND password = %s
-        """
+            if role == "User":
 
-    else:
+                query = """
+                    SELECT
+                        user_id AS id,
+                        name,
+                        email,
+                        phone,
+                        password,
+                        join_date
+                    FROM `user`
+                    WHERE email = %s AND password = %s
+                """
 
-        query = """
-        SELECT
-            admin_id AS id,
-            username AS name,
-            email,
-            password
-        FROM Admins
-        WHERE email = %s AND password = %s
-        """
+            else:
 
-    cursor.execute(query, (email, password))
+                query = """
+                    SELECT
+                        admin_id AS id,
+                        username AS name,
+                        email,
+                        password,
+                        role
+                    FROM Admins
+                    WHERE email = %s AND password = %s
+                """
 
-    user = cursor.fetchone()
+            cursor.execute(query, (email, password))
 
-    cursor.close()
-    connection.close()
+            return cursor.fetchone()
 
-    return user
+    finally:
+        connection.close()

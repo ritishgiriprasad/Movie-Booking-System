@@ -15,7 +15,7 @@ class UserDashboard(QWidget):
 
         self.user = user
 
-        self.setWindowTitle("Movie Booking System - User Dashboard")
+        self.setWindowTitle("CineBook! - User Dashboard")
         self.resize(1000, 600)
 
         self.setup_ui()
@@ -26,7 +26,7 @@ class UserDashboard(QWidget):
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.setSpacing(20)
 
-        title = QLabel("🎬 Movie Booking System")
+        title = QLabel("🎬 CineBook!")
         title.setFont(QFont("Arial", 28, QFont.Weight.Bold))
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
